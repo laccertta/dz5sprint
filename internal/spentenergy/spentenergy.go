@@ -2,6 +2,7 @@ package spentenergy
 
 import (
 	"time"
+	"errors"
 )
 
 // Основные константы, необходимые для расчетов.
@@ -12,18 +13,53 @@ const (
 	walkingCaloriesCoefficient = 0.5  // коэффициент для расчета калорий при ходьбе.
 )
 
-func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+func Distance(steps int, height float64) float64 {
 	// TODO: реализовать функцию
+	 if steps <= 0 || height <= 0 {
+    return 0
 }
-
-func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+ stepLength := height * stepLengthCoefficient   
+ distanceMeters := float64(steps) * stepLength  
+ return distanceMeters / mInKm                  
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
 	// TODO: реализовать функцию
+	 if steps <= 0 || height <= 0 || duration <= 0 { //Алгоритм 1.
+    return 0
+ }
+
+      distance := Distance(steps, height)  //Алгоритм 2.          
+      hours := duration.Hours()                      
+      if hours <= 0 {
+    return 0
+ }
+
+      return distance / hours    //Алгоритм 3.
 }
 
-func Distance(steps int, height float64) float64 {
+func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
+	 if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {//Алгоритм 1.
+    return 0, errors.New("некорректные параметры для ходьбы")
+ }
+
+ speed := MeanSpeed(steps, height, duration)     //Алгоритм 2.     
+ durationMin := duration.Minutes()                    
+
+ calories := ((weight * speed * durationMin) / minInH) * walkingCaloriesCoefficient //Алгоритм 3, 4.
+ return calories, nil
+}
+
+func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
+	// TODO: реализовать функцию
+	 if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {//Алгоритм 1.
+    return 0, errors.New("некорректные параметры для бега")
+ }
+
+ speed := MeanSpeed(steps, height, duration)          //Алгоритм 2.
+ durationMin := duration.Minutes()                   
+
+ calories := (weight * speed * durationMin) / minInH  //Алгоритм 3, 4.
+ return calories, nil
 }
